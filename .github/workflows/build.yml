@@ -1,0 +1,39 @@
+name: Build Remotion Offline
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Remotion
+        run: |
+          mkdir remotion-offline
+          cd remotion-offline
+          npm init -y
+          V=$(npm view remotion version)
+          npm install --save-exact \
+            remotion@$V \
+            @remotion/cli@$V \
+            @remotion/renderer@$V \
+            react@18.3.1 \
+            react-dom@18.3.1
+
+      - name: Create archive
+        run: |
+          tar -czf remotion-offline.tar.gz remotion-offline
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: remotion-offline
+          path: remotion-offline.tar.gz
+          retention-days: 1
+          compression-level: 0
